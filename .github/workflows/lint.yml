@@ -12,27 +12,35 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 ---
-name: Lint
-on: [push, pull_request, workflow_dispatch]
+name: Validate samples
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  lint:
-    concurrency:
-      group: ${{ github.head_ref || github.ref }}
-      cancel-in-progress: true
-    runs-on: ubuntu-20.04
+  validate:
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3.0.2
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
-          fetch-depth: 0
-      - uses: github/super-linter/slim@v4.9.4
-        env:
-          ERROR_ON_MISSING_EXEC_BIT: true
-          VALIDATE_JSCPD: false
-          VALIDATE_JAVASCRIPT_STANDARD: false
-          VALIDATE_ALL_CODEBASE: ${{ github.event_name == 'push' }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - uses: actions/setup-node@v3
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
-          node-version: '14'
-      - run: npm install
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run lint
+      - name: Check JavaScript and JSON syntax
+        shell: bash
+        run: |
+          git ls-files -z -- '*.gs' '*.js' | while IFS= read -r -d '' file; do
+            node --check < "$file" || { echo "Invalid JavaScript in $file"; exit 1; }
+          done
+          git ls-files -z -- '*.json' | while IFS= read -r -d '' file; do
+            node -e 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"))' "$file" ||
+              { echo "Invalid JSON in $file"; exit 1; }
+          done
