@@ -164,19 +164,18 @@ function logSyncedEvents(calendarId, fullSync) {
       }
       throw new Error(e.message);
     }
-    if (events.items && events.items.length === 0) {
+    if (!events.items || events.items.length === 0) {
       console.log('No events found.');
-      return;
     }
-    for (const event of events.items) {
+    for (const event of events.items || []) {
       if (event.status === 'cancelled') {
         console.log('Event id %s was cancelled.', event.id);
-        return;
+        continue;
       }
       if (event.start.date) {
         const start = new Date(event.start.date);
         console.log('%s (%s)', event.summary, start.toLocaleDateString());
-        return;
+        continue;
       }
       // Events that don't last all day; they have defined start times.
       const start = new Date(event.start.dateTime);

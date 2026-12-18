@@ -56,7 +56,7 @@ function sendNonDuplicateEmails() {
       const emailSent = row[2]; // Third column
       if (emailSent === EMAIL_SENT) {
         console.log('Email already sent');
-        return;
+        continue;
       }
       const subject = 'Sending emails from a Spreadsheet';
       MailApp.sendEmail(emailAddress, subject, message);// Send emails to emailAddresses which are presents in First column
