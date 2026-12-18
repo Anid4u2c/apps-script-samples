@@ -85,7 +85,7 @@ function toggleLabel(e){
   var thread = message.getThread();
   
   if (selected != null){
-     for each (var label in GmailApp.getUserLabels()) {
+     for (const label of GmailApp.getUserLabels()) {
        if(selected.indexOf(label.getName()) != -1){
           thread.addLabel(label);
        }
@@ -95,7 +95,7 @@ function toggleLabel(e){
      }
   }
   else {
-    for each (var label in GmailApp.getUserLabels()) {
+    for (const label of GmailApp.getUserLabels()) {
       thread.removeLabel(label);
     }
   }
