@@ -23,22 +23,19 @@ function removeDuplicates() {
   const sheet = SpreadsheetApp.getActiveSheet();
   const data = sheet.getDataRange().getValues();
   // [END apps_script_sheets_sheet]
-  const uniqueData = new Map();
+  const uniqueData = {};
   for (let row of data) {
-    const key = JSON.stringify(row);
+    const key = row.join();
     // [START apps_script_sheets_duplicate]
-    if (!uniqueData.has(key)) uniqueData.set(key, row);
+    uniqueData[key] = uniqueData[key] || row;
     // [END apps_script_sheets_duplicate]
   }
   // [START apps_script_sheets_clear]
-  const newData = Array.from(uniqueData.values());
-  if (!newData.length) return;
-  sheet.getRange(1, 1, newData.length, newData[0].length).setValues(newData);
-  if (data.length > newData.length) {
-    sheet.getRange(newData.length + 1, 1, data.length - newData.length, data[0].length).clearContent();
-  }
+  sheet.clearContents();
   // [START apps_script_sheets_new_data]
+  const newData = Object.values(uniqueData);
   // [END apps_script_sheets_new_data]
+  sheet.getRange(1, 1, newData.length, newData[0].length).setValues(newData);
   // [END apps_script_sheets_clear]
 }
 // [END apps_script_sheets_remove_duplicates]
